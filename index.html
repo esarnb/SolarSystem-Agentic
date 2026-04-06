@@ -1012,6 +1012,11 @@
       mesh.position.x = def.orbitR;
       pivot.add(mesh);
 
+      // Light inside planet for better visibility
+      const pLight = new THREE.PointLight(0xffffff, 0.8, def.radius * 5);
+      pLight.position.set(0, 0, 0);
+      mesh.add(pLight);
+
       // Invisible tap proxy (larger hitbox)
       const proxy = new THREE.Mesh(
         new THREE.SphereGeometry(def.radius * 2.2, 10, 10),
@@ -1060,6 +1065,12 @@
           new THREE.SphereGeometry(md.size, 24, 24), moonMat
         );
         mesh.add(moonMesh);
+
+        // Light inside moon for visibility
+        const mLight = new THREE.PointLight(0xffffff, 0.6, md.size * 4);
+        mLight.position.set(0, 0, 0);
+        moonMesh.add(mLight);
+
         return {
           md,
           moonMesh,
