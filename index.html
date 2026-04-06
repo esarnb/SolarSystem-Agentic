@@ -131,7 +131,7 @@
     const sunLight = new THREE.PointLight(0xfff5e0, 4.0, 0, 1.2);
     sunLight.position.set(0, 0, 0);
     scene.add(sunLight);
-    scene.add(new THREE.AmbientLight(0x111122, 1.0));
+    scene.add(new THREE.AmbientLight(0x334466, 2.2));
 
     /* ===================== STARFIELD ===================== */
     (() => {
@@ -396,18 +396,18 @@
     // Sizes are visual (not to scale), orbits loosely proportional to real AU ratios
     // period in Earth days (simulated), incl = orbital inclination in degrees
     const PLANET_DEFS = [
-      { name:'Mercury', radius:2.8,  orbitR:55,  period:88,    incl:7.0,  tex:'mercury', axisTilt:0.03,  rings:false },
-      { name:'Venus',   radius:5.5,  orbitR:82,  period:225,   incl:3.4,  tex:'venus',   axisTilt:177.4, rings:false },
-      { name:'Earth',   radius:5.8,  orbitR:115, period:365,   incl:0.0,  tex:'earth',   axisTilt:23.5,  rings:false },
-      { name:'Mars',    radius:3.5,  orbitR:155, period:687,   incl:1.85, tex:'mars',    axisTilt:25.2,  rings:false },
-      { name:'Jupiter', radius:13.5, orbitR:235, period:4333,  incl:1.3,  tex:'jupiter', axisTilt:3.1,   rings:false },
-      { name:'Saturn',  radius:11.5, orbitR:310, period:10759, incl:2.49, tex:'saturn',  axisTilt:26.7,  rings:true  },
-      { name:'Uranus',  radius:8.5,  orbitR:375, period:30687, incl:0.77, tex:'uranus',  axisTilt:97.8,  rings:'thin' },
-      { name:'Neptune', radius:8.0,  orbitR:430, period:60190, incl:1.77, tex:'neptune', axisTilt:28.3,  rings:false },
+      { name:'Mercury', radius:2.8,  orbitR:55,  period:88,    incl:7.0,  tex:'mercury', axisTilt:0.03,  rings:false,   orbitColor:0x9999bb, emissive:0x2a2a30 },
+      { name:'Venus',   radius:5.5,  orbitR:82,  period:225,   incl:3.4,  tex:'venus',   axisTilt:177.4, rings:false,   orbitColor:0xddaa22, emissive:0x2a1e04 },
+      { name:'Earth',   radius:5.8,  orbitR:115, period:365,   incl:0.0,  tex:'earth',   axisTilt:23.5,  rings:false,   orbitColor:0x2266ff, emissive:0x04101e },
+      { name:'Mars',    radius:3.5,  orbitR:155, period:687,   incl:1.85, tex:'mars',    axisTilt:25.2,  rings:false,   orbitColor:0xff3311, emissive:0x200804 },
+      { name:'Jupiter', radius:13.5, orbitR:235, period:4333,  incl:1.3,  tex:'jupiter', axisTilt:3.1,   rings:false,   orbitColor:0xe08830, emissive:0x201408 },
+      { name:'Saturn',  radius:11.5, orbitR:310, period:10759, incl:2.49, tex:'saturn',  axisTilt:26.7,  rings:true,    orbitColor:0xccaa44, emissive:0x1e1808 },
+      { name:'Uranus',  radius:8.5,  orbitR:375, period:30687, incl:0.77, tex:'uranus',  axisTilt:97.8,  rings:'thin',  orbitColor:0x33ddcc, emissive:0x041c1c },
+      { name:'Neptune', radius:8.0,  orbitR:430, period:60190, incl:1.77, tex:'neptune', axisTilt:28.3,  rings:false,   orbitColor:0x3355ff, emissive:0x040a22 },
     ];
 
     /* ===================== BUILD PLANETS ===================== */
-    function makeOrbitLine(orbitR, inclDeg) {
+    function makeOrbitLine(orbitR, inclDeg, color) {
       const pts = [];
       const incl = THREE.MathUtils.degToRad(inclDeg);
       for (let i = 0; i <= 256; i++) {
@@ -419,7 +419,7 @@
         ));
       }
       const geo = new THREE.BufferGeometry().setFromPoints(pts);
-      const mat = new THREE.LineBasicMaterial({ color: 0x334455, transparent: true, opacity: 0.4 });
+      const mat = new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.55 });
       return new THREE.Line(geo, mat);
     }
 
@@ -440,7 +440,7 @@
       const pivot = new THREE.Object3D();
       pivot.rotation.x = THREE.MathUtils.degToRad(def.incl);
       scene.add(pivot);
-      scene.add(makeOrbitLine(def.orbitR, def.incl));
+      scene.add(makeOrbitLine(def.orbitR, def.incl, def.orbitColor));
 
       // Planet body
       const geo = new THREE.SphereGeometry(def.radius, 40, 40);
@@ -448,6 +448,8 @@
         map: TEX[def.tex],
         shininess: 8,
         specular: new THREE.Color(0x222222),
+        emissive: new THREE.Color(def.emissive),
+        emissiveIntensity: 1.0,
       });
       const mesh = new THREE.Mesh(geo, mat);
       mesh.rotation.z = THREE.MathUtils.degToRad(def.axisTilt);
