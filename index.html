@@ -1005,7 +1005,7 @@
         shininess: 8,
         specular: new THREE.Color(0x222222),
         emissive: new THREE.Color(def.emissive),
-        emissiveIntensity: 1.0,
+        emissiveIntensity: 0.15,
       });
       const mesh = new THREE.Mesh(new THREE.SphereGeometry(def.radius, 40, 40), mat);
       mesh.rotation.z = THREE.MathUtils.degToRad(def.axisTilt);
@@ -1013,7 +1013,7 @@
       pivot.add(mesh);
 
       // Light inside planet for better visibility
-      const pLight = new THREE.PointLight(0xffffff, 0.8, def.radius * 5);
+      const pLight = new THREE.PointLight(0xffffff, 2.2, def.radius * 6);
       pLight.position.set(0, 0, 0);
       mesh.add(pLight);
 
@@ -1059,7 +1059,7 @@
           map: TEX[md.texKey],
           shininess: 4,
           emissive: new THREE.Color(0x080808),
-          emissiveIntensity: 1.0,
+          emissiveIntensity: 0.1,
         });
         const moonMesh = new THREE.Mesh(
           new THREE.SphereGeometry(md.size, 24, 24), moonMat
@@ -1067,7 +1067,7 @@
         mesh.add(moonMesh);
 
         // Light inside moon for visibility
-        const mLight = new THREE.PointLight(0xffffff, 0.6, md.size * 4);
+        const mLight = new THREE.PointLight(0xffffff, 1.8, md.size * 5);
         mLight.position.set(0, 0, 0);
         moonMesh.add(mLight);
 
