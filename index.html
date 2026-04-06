@@ -954,13 +954,42 @@
       );
     }
 
-    function fixRingUVs(geo, rIn, rOut) {
-      const pos=geo.attributes.position, uv=geo.attributes.uv;
-      for (let i=0;i<pos.count;i++) {
-        const r = Math.sqrt(pos.getX(i)**2 + pos.getZ(i)**2);
-        uv.setXY(i, (r-rIn)/(rOut-rIn), 0.5);
+    // Create ultra-thin flat ring disc from texture (inner radius → outer radius)
+    function makeRingDisc(rIn, rOut, tex, segs=512) {
+      const geo = new THREE.BufferGeometry();
+      const pos = [], uv = [], idx = [];
+
+      // Inner circle
+      for (let i=0; i<=segs; i++) {
+        const a = (i/segs)*Math.PI*2;
+        pos.push(rIn*Math.cos(a), 0, rIn*Math.sin(a));
+        uv.push(0, 0.5);
       }
-      uv.needsUpdate=true;
+      const inner = segs + 1;
+
+      // Outer circle
+      for (let i=0; i<=segs; i++) {
+        const a = (i/segs)*Math.PI*2;
+        pos.push(rOut*Math.cos(a), 0, rOut*Math.sin(a));
+        uv.push(1, 0.5);
+      }
+
+      // Indices: quads between inner and outer
+      for (let i=0; i<segs; i++) {
+        const i0=i, i1=(i+1)%inner;
+        const o0=inner+i, o1=inner+((i+1)%inner);
+        idx.push(i0, o0, i1,  i1, o0, o1);
+      }
+
+      geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pos), 3));
+      geo.setAttribute('uv',       new THREE.BufferAttribute(new Float32Array(uv), 2));
+      geo.setIndex(new THREE.BufferAttribute(new Uint32Array(idx), 1));
+      geo.computeVertexNormals();
+
+      return new THREE.Mesh(geo, new THREE.MeshStandardMaterial({
+        map:tex, side:THREE.DoubleSide, transparent:true,
+        roughness:0.9, metalness:0, emissive:0x222222, emissiveIntensity:0.15
+      }));
     }
 
     const planets = PLANET_DEFS.map((def, idx) => {
@@ -991,50 +1020,30 @@
       mesh.add(proxy);
       proxy.userData.planetIdx = idx;
 
-      // Saturn rings (prominent)
+      // Saturn rings (ultra-thin flat disc)
       if (def.rings === true) {
-        const rIn=def.radius*1.35, rOut=def.radius*2.4;
-        const rGeo = new THREE.RingGeometry(rIn, rOut, 256, 8);
-        fixRingUVs(rGeo, rIn, rOut);
-        const ring = new THREE.Mesh(rGeo, new THREE.MeshBasicMaterial({
-          map:TEX.saturnRing, side:THREE.DoubleSide, transparent:true
-        }));
+        const ring = makeRingDisc(def.radius*1.35, def.radius*2.4, TEX.saturnRing, 512);
         ring.rotation.x = Math.PI/2;
         mesh.add(ring);
       }
 
-      // Uranus rings (9 narrow dark rings)
+      // Uranus rings (9 narrow dark rings, flat disc)
       if (def.rings === 'thin') {
-        const rIn=def.radius*1.6, rOut=def.radius*2.25;
-        const rGeo = new THREE.RingGeometry(rIn, rOut, 256, 8);
-        fixRingUVs(rGeo, rIn, rOut);
-        const ring = new THREE.Mesh(rGeo, new THREE.MeshBasicMaterial({
-          map:TEX.uranusRings, side:THREE.DoubleSide, transparent:true
-        }));
+        const ring = makeRingDisc(def.radius*1.6, def.radius*2.25, TEX.uranusRings, 512);
         ring.rotation.x = Math.PI/2;
         mesh.add(ring);
       }
 
-      // Jupiter rings (faint)
+      // Jupiter rings (faint, flat)
       if (def.rings === 'jupiter') {
-        const rIn=def.radius*1.7, rOut=def.radius*2.9;
-        const rGeo = new THREE.RingGeometry(rIn, rOut, 256, 8);
-        fixRingUVs(rGeo, rIn, rOut);
-        const ring = new THREE.Mesh(rGeo, new THREE.MeshBasicMaterial({
-          map:TEX.jupiterRing, side:THREE.DoubleSide, transparent:true
-        }));
+        const ring = makeRingDisc(def.radius*1.7, def.radius*2.9, TEX.jupiterRing, 512);
         ring.rotation.x = Math.PI/2;
         mesh.add(ring);
       }
 
-      // Neptune rings (narrow, feint)
+      // Neptune rings (narrow, flat)
       if (def.rings === 'neptune') {
-        const rIn=def.radius*1.8, rOut=def.radius*2.6;
-        const rGeo = new THREE.RingGeometry(rIn, rOut, 256, 8);
-        fixRingUVs(rGeo, rIn, rOut);
-        const ring = new THREE.Mesh(rGeo, new THREE.MeshBasicMaterial({
-          map:TEX.neptuneRings, side:THREE.DoubleSide, transparent:true
-        }));
+        const ring = makeRingDisc(def.radius*1.8, def.radius*2.6, TEX.neptuneRings, 512);
         ring.rotation.x = Math.PI/2;
         mesh.add(ring);
       }
